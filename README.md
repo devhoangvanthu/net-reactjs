@@ -4,6 +4,8 @@ A .NET 8 MVC API and React application for validating a profile photo and locati
 
 ## Server structure
 
+
+hgfhfhfghf
 ```text
 server/FaceRecognition.Api/
   Controllers/FaceRegconizationController.cs
