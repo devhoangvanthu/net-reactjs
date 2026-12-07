@@ -63,9 +63,9 @@ Open <http://localhost:5173>. To use a different API origin, set `VITE_API_URL` 
 The locator uses SFace cosine similarity with a default threshold of `0.363`; tune this threshold against representative images. False matches and missed matches are possible, especially with small, occluded, angled, or low-quality faces. This is a face-matching tool, not proof of identity. Obtain permission before processing people's face images and comply with applicable laws and policies.
 
 ## Screenshots
-[Step 1](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step1_input_user_profileimage.png)
-<img src="https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step1_input_user_profileimage.png" width="800" alt="Step 1" />
-[Step 2](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step2_input_photo_having_userimage.png)
-<img src="https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step2_input_photo_having_userimage.png" width="800" alt="Step 2" />
-[Step 3 - Final result](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png)
-<img src="https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png" width="800" alt="Step 3 - Final result" />
+[Step 1](https://github.com/devhoangvanthu/net-reactjs/blob/main/server/FaceRecognition.Api/Images/Screenshots/step1_input_user_profileimage.png?raw=true)
+<img src="https://github.com/devhoangvanthu/net-reactjs/blob/main/server/FaceRecognition.Api/Images/Screenshots/step1_input_user_profileimage.png?raw=true" width="800" alt="Step 1" />
+[Step 2](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step2_input_photo_having_userimage.png?raw=true)
+<img src="https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step2_input_photo_having_userimage.png?raw=true" width="800" alt="Step 2" />
+[Step 3 - Final result](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png?raw=true)
+<img src="https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png?raw=true" width="800" alt="Step 3 - Final result" />
