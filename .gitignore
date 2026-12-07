@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.user
+.vs/
+server/**/bin/
+server/**/obj/
+server/FaceRecognition.Api/models/*.onnx
