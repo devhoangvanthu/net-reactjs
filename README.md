@@ -69,6 +69,6 @@ The locator uses SFace cosine similarity with a default threshold of `0.363`; tu
 [Step 2](https://github.com/devhoangvanthu/net-reactjs/blob/main/server/FaceRecognition.Api/Images/Screenshots/step2_input_photo_having_userimage.png?raw=true)
 <img src="https://github.com/devhoangvanthu/net-reactjs/blob/main/server/FaceRecognition.Api/Images/Screenshots/step2_input_photo_having_userimage.png?raw=true" width="800" alt="Step 2" />
 ---
-[Step 3 - Final result](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png?raw=true)
-<img src="https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png?raw=true" width="800" alt="Step 3 - Final result" />
+[Step 3 - Final result](https://github.com/devhoangvanthu/net-reactjs/blob/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png?raw=true)
+<img src="https://github.com/devhoangvanthu/net-reactjs/blob/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png?raw=true" width="800" alt="Step 3 - Final result" />
 ---
