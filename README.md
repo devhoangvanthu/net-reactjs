@@ -61,3 +61,8 @@ npm run dev
 Open <http://localhost:5173>. To use a different API origin, set `VITE_API_URL` before starting Vite. CORS allows `http://localhost:5173` by default.
 
 The locator uses SFace cosine similarity with a default threshold of `0.363`; tune this threshold against representative images. False matches and missed matches are possible, especially with small, occluded, angled, or low-quality faces. This is a face-matching tool, not proof of identity. Obtain permission before processing people's face images and comply with applicable laws and policies.
+
+## Screenshots
+[Step 1](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step1_input_user_profileimage.png)
+[Step 2](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step2_input_photo_having_userimage.png)
+[Step 3 - Final result](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png)
