@@ -3,7 +3,7 @@
 A .NET 8 MVC API and React application for validating a profile photo and locating that person in a group photo. Face detection and matching run locally with OpenCV YuNet and SFace. Uploaded images and profile records are kept only in the EF Core InMemory database while the API process is running; restarting the API clears the database.
 
 ## Server structure
-
+--dadasdasdasdasds
 ```text
 server/FaceRecognition.Api/
   Controllers/FaceRegconizationController.cs
