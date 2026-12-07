@@ -64,8 +64,8 @@ The locator uses SFace cosine similarity with a default threshold of `0.363`; tu
 
 ## Screenshots
 [Step 1](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step1_input_user_profileimage.png)
-<img src="(https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step1_input_user_profileimage.png" width="800" alt="Step 1" />
+<img src="https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step1_input_user_profileimage.png" width="800" alt="Step 1" />
 [Step 2](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step2_input_photo_having_userimage.png)
-<img src="(https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step2_input_photo_having_userimage.png" width="800" alt="Step 2" />
+<img src="https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step2_input_photo_having_userimage.png" width="800" alt="Step 2" />
 [Step 3 - Final result](https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png)
-<img src="(https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png" width="800" alt="Step 3 - Final result" />
+<img src="https://github.com/devhoangvanthu/net-reactjs/tree/main/server/FaceRecognition.Api/Images/Screenshots/step3_final_userface_bounding.png" width="800" alt="Step 3 - Final result" />
