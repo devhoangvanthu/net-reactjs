@@ -12,6 +12,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddSingleton<Engine>();
 builder.Services.AddScoped<IFaceRegconization, FaceRegconization>();
+builder.Services.AddSingleton<PhotoFrameService>();
+builder.Services.AddSingleton<IFaceBoxDetector, FaceSmileDetector>();
+builder.Services.AddSingleton<ISmileAnimationService, SmileAnimationService>();
 builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 12 * 1024 * 1024);
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(builder.Configuration["FrontendOrigin"] ?? "http://localhost:5173")
