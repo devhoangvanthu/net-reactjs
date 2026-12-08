@@ -1,7 +1,5 @@
 using FaceRecognition.Api.DTOs;
-using Microsoft.AspNetCore.Http;
 using OpenCvSharp;
-using OpenCvSharp.Face;
 
 namespace FaceRecognition.Api.Services;
 
@@ -45,6 +43,38 @@ public sealed class Engine : IDisposable
             topK: 5000);
 
         recognizer = FaceRecognizerSF.Create(recognizerPath, string.Empty);
+    }
+
+    public IReadOnlyList<SixLabors.ImageSharp.Rectangle> DetectFaceBoxes(Mat image)
+    {
+        if (image is null || image.Empty())
+            return Array.Empty<SixLabors.ImageSharp.Rectangle>();
+
+        lock (syncRoot)
+        {
+            var faces = Detect(image);
+            try
+            {
+                var boxes = new List<SixLabors.ImageSharp.Rectangle>(faces.Count);
+
+                foreach (var face in faces)
+                {
+                    int x = Math.Clamp((int)Math.Round(face.At<float>(0, 0)), 0, Math.Max(0, image.Width - 1));
+                    int y = Math.Clamp((int)Math.Round(face.At<float>(0, 1)), 0, Math.Max(0, image.Height - 1));
+                    int width = Math.Clamp((int)Math.Round(face.At<float>(0, 2)), 0, image.Width - x);
+                    int height = Math.Clamp((int)Math.Round(face.At<float>(0, 3)), 0, image.Height - y);
+
+                    if (width > 0 && height > 0)
+                        boxes.Add(new SixLabors.ImageSharp.Rectangle(x, y, width, height));
+                }
+
+                return boxes;
+            }
+            finally
+            {
+                DisposeFaces(faces);
+            }
+        }
     }
 
     public async Task<FaceProfileResultDto> RecognizeProfileAsync(

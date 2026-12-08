@@ -1,9 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Http;
 
 namespace FaceRecognition.Api.DTOs;
 
-public sealed class RecognizeProfileRequest
+public partial class RecognizeProfileRequest
 {
     [Required, StringLength(100)]
     public string Username { get; set; } = string.Empty;
@@ -12,7 +11,7 @@ public sealed class RecognizeProfileRequest
     public IFormFile Photo { get; set; } = null!;
 }
 
-public sealed class LocateUserRequest
+public partial class LocateUserRequest
 {
     [Required, StringLength(100)]
     public string Username { get; set; } = string.Empty;

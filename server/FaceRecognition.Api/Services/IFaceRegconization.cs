@@ -1,5 +1,4 @@
 using FaceRecognition.Api.DTOs;
-using FaceRecognition.Api.Models;
 
 namespace FaceRecognition.Api.Services;
 
