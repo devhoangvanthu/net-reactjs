@@ -10,14 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Send Zalo Notification
-        env:
-          BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
-          CHAT_ID: ${{ secrets.ZALO_CHAT_ID }}
         run: |
-          curl -X POST "https://bot-api.zaloplatforms.com/bot${BOT_TOKEN}/sendMessage" \
+          curl -X POST "https://bot-api.zaloplatforms.com/bot1964364534798264504:hsiutYFEpjPgHxOnGKxaiMBUhPBRgaFJJNSHiFYWcBuyCljziOONxgVfVQFZTxGM/sendMessage" \
             -H "Content-Type: application/json" \
             -d '{
-              "chat_id": "'"${CHAT_ID}"'",
+              "chat_id": "'"4b43c1935bd1b28febc0"'",
               "parse_mode": "markdown",
               "text": "### ✅ Deploy SUCCESS\n\nService: ${{ github.event.repository.name }}\n\nBuild: #${{ github.run_number }}\n\n🎉 Code mới đã lên server!\n\n---\n${{ github.actor }} pushed a new commit."
             }'
