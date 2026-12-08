@@ -1,0 +1,65 @@
+name: Notify Zalo on Commit
+
+on:
+  push:
+    branches:
+      - Develop
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Zalo Notification
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+          RUN_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          BRANCH: ${{ github.ref_name }}
+          TIMESTAMP: ${{ github.event.head_commit.timestamp }}
+          AUTHOR: ${{ github.actor }}
+        run: |
+          python3 -c '
+          import json, os, urllib.request
+          from datetime import datetime, timezone, timedelta
+
+          url = f"https://bot-api.zaloplatforms.com/bot1964364534798264504:hsiutYFEpjPgHxOnGKxaiMBUhPBRgaFJJNSHiFYWcBuyCljziOONxgVfVQFZTxGM/sendMessage"
+
+          short_sha = os.environ["COMMIT_SHA"][:7]
+          msg = os.environ["COMMIT_MSG"].strip()
+          branch = os.environ["BRANCH"]
+          author = os.environ["AUTHOR"]
+
+          # Chuyển timestamp sang giờ Việt Nam (UTC+7)
+          ts_raw = os.environ.get("TIMESTAMP", "")
+          if ts_raw:
+              dt = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+              vn_time = dt.astimezone(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y")
+          else:
+              vn_time = datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y")
+
+          text = (
+              "### ✅ NOTIF SUCCESS\n\n"
+              f"Service: {os.environ[\"REPO_NAME\"]}\n"
+              f"Build: #{os.environ[\"RUN_NUMBER\"]}\n\n"
+              f"Commit `{short_sha}`: {msg} on `{branch}` at {vn_time} by {author}\n\n"
+              "🎉 Code mới đã lên server!"
+          )
+
+          payload = {
+              "chat_id": "4b43c1935bd1b28febc0",
+              "parse_mode": "markdown",
+              "text": text,
+          }
+
+          req = urllib.request.Request(
+              url,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+
+          with urllib.request.urlopen(req, timeout=15) as resp:
+              print("Status:", resp.status)
+              print("Response:", resp.read().decode("utf-8"))
+          '
