@@ -3,7 +3,7 @@ name: Notify Zalo on Commit
 on:
   push:
     branches:
-      - main # Đổi thành tên nhánh bạn muốn theo dõi (vd: staging, master)
+      - Develop
 
 jobs:
   notify:
@@ -14,7 +14,7 @@ jobs:
           BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.ZALO_CHAT_ID }}
         run: |
-          curl -X POST "https://bot-api.zaloplatforms.com/bot${BOT_TOKEN}/sendMessage" \
+          curl -X POST "https://bot-api.zaloplatforms.com/bot${CHAT_ID}:${BOT_TOKEN}/sendMessage" \
             -H "Content-Type: application/json" \
             -d '{
               "chat_id": "'"${CHAT_ID}"'",
