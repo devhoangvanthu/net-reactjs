@@ -3,7 +3,7 @@ name: Notify Zalo on Commit
 on:
   push:
     branches:
-      - Develop
+      - main
 
 jobs:
   notify:
