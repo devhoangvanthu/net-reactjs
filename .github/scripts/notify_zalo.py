@@ -27,7 +27,8 @@ def main():
         f"## Service: {repo_name}\n"
         f"## Branch: {branch}\n"
         f"## Build: #{run_number}\n\n"
-        f"## Commit `{short_sha}`: **{msg}** at **{vn_time}** by **{author}**\n\n"
+        f"## Commit `{short_sha}`:\n"
+        f"**{msg}** at **{vn_time}** by **{author}**\n\n"
         "🎉 Code mới đã lên server!"
     )
 
