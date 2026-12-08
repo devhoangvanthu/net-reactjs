@@ -12,9 +12,11 @@ public sealed record SmileAnimationOptions(
     float FilterIntensity = 1.0f,
     string? FrameName = null,
     string FrameFitMode = "stretch",
-    int FrameCount = 14,
-    int FrameDelayMs = 75,
+    int FrameCount = 20,
+    int FrameDelayMs = 95,
     float SmileStrength = 0.9f,
+    bool OpenMouth = true,
+    bool ShowTeeth = true,
     IReadOnlyList<Rectangle>? FaceBoxes = null
 );
 
@@ -41,8 +43,8 @@ public sealed class SmileAnimationService(
         SmileAnimationOptions options,
         CancellationToken cancellationToken = default)
     {
-        int frames = Math.Clamp(options.FrameCount, 4, 30);
-        int delayMs = Math.Clamp(options.FrameDelayMs, 30, 500);
+        int frames = Math.Clamp(options.FrameCount, 6, 40);
+        int delayMs = Math.Clamp(options.FrameDelayMs, 40, 500);
         float strength = Math.Clamp(options.SmileStrength, 0.1f, 1.0f);
 
         // 1. Detect faces first on the oriented source image
@@ -50,7 +52,7 @@ public sealed class SmileAnimationService(
             ? options.FaceBoxes
             : await faceBoxDetector.DetectFaceBoxesAsync(sourceImage, cancellationToken);
 
-        // 2. Apply filter/frame to build the base image
+        // 2. Apply optional filter and frame to build the base image
         using Image<Rgba32> basePhoto = await ApplyFilterAndOptionalFrameAsync(
             sourceImage,
             options.Filter,
@@ -59,7 +61,6 @@ public sealed class SmileAnimationService(
             options.FrameFitMode,
             cancellationToken);
 
-        // If no faces were detected, return a non-warped animated GIF of basePhoto
         if (detectedBoxes.Count == 0)
         {
             using var staticGif = new Image<Rgba32>(basePhoto.Width, basePhoto.Height);
@@ -107,7 +108,7 @@ public sealed class SmileAnimationService(
                 targetFaces.Add(new RectangleF(x, y, w, h));
         }
 
-        // 4. Animate each detected face across the GIF frames
+        // 4. Animate each detected face with a slow open-mouth + teeth smile curve
         using var animated = new Image<Rgba32>(basePhoto.Width, basePhoto.Height);
         animated.Metadata.GetGifMetadata().RepeatCount = 0;
 
@@ -115,10 +116,23 @@ public sealed class SmileAnimationService(
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            double t = frames == 1 ? 1.0 : i / (double)(frames - 1);
-            double wave = Math.Pow(Math.Sin(t * Math.PI), 0.85) * strength;
+            double progress = frames == 1 ? 1.0 : i / (double)(frames - 1);
+            double smileWave = ComputeSlowSmileCurve(progress) * strength;
 
-            using Image<Rgba32> frame = RenderSmileFrame(basePhoto, targetFaces, wave);
+            // Mouth opens slightly after the smile begins and closes smoothly at the end
+            double openRaw = Math.Max(0.0, (smileWave - 0.18 * strength) / Math.Max(0.001, 0.82 * strength));
+            double mouthOpenAmount = options.OpenMouth ? Math.Pow(openRaw, 1.15) : 0.0;
+            double teethAmount = options.ShowTeeth && options.OpenMouth
+                ? Math.Max(0.0, (mouthOpenAmount - 0.25) / 0.75)
+                : 0.0;
+
+            using Image<Rgba32> frame = RenderOpenMouthSmileFrame(
+                basePhoto,
+                targetFaces,
+                smileWave,
+                mouthOpenAmount,
+                teethAmount);
+
             var frameMeta = frame.Frames.RootFrame.Metadata.GetGifMetadata();
             frameMeta.FrameDelay = delayMs / 10;
             frameMeta.DisposalMode = FrameDisposalMode.RestoreToBackground;
@@ -153,36 +167,56 @@ public sealed class SmileAnimationService(
         );
     }
 
-    private static Image<Rgba32> RenderSmileFrame(
+    /// <summary>
+    /// Slow smooth curve (0 -> 1 -> 0) with a gentle hold near peak smile.
+    /// </summary>
+    private static double ComputeSlowSmileCurve(double t)
+    {
+        double sine = Math.Sin(t * Math.PI);
+        // Squaring sine broadens the peak slightly so the open smile holds naturally for a beat
+        return Math.Pow(sine, 0.65);
+    }
+
+    private static Image<Rgba32> RenderOpenMouthSmileFrame(
         Image<Rgba32> source,
         IReadOnlyList<RectangleF> faces,
-        double wave)
+        double smileWave,
+        double mouthOpenAmount,
+        double teethAmount)
     {
-        if (wave <= 0.001 || faces.Count == 0)
+        if (smileWave <= 0.001 || faces.Count == 0)
             return source.Clone();
 
         int w = source.Width;
         int h = source.Height;
         var output = new Image<Rgba32>(w, h);
 
-        var warps = new SmileWarpRegion[faces.Count];
+        var regions = new FaceSmileRegion[faces.Count];
         for (int f = 0; f < faces.Count; f++)
         {
             RectangleF face = faces[f];
 
             float mouthCenterX = face.X + (face.Width * 0.50f);
-            float mouthCenterY = face.Y + (face.Height * 0.70f);
-            float radiusX = Math.Max(14f, face.Width * 0.34f);
-            float radiusY = Math.Max(12f, face.Height * 0.24f);
-            float maxLiftPx = Math.Max(3f, face.Height * 0.065f) * (float)wave;
+            float mouthCenterY = face.Y + (face.Height * 0.71f);
 
-            warps[f] = new SmileWarpRegion(
+            float radiusX = Math.Max(14f, face.Width * 0.34f);
+            float radiusY = Math.Max(12f, face.Height * 0.22f);
+
+            float cornerLiftPx = Math.Max(3f, face.Height * 0.06f) * (float)smileWave;
+            float mouthOpeningHalfHeightPx = Math.Max(1.5f, face.Height * 0.032f) * (float)mouthOpenAmount;
+            float mouthOpeningHalfWidthPx = Math.Max(4f, face.Width * 0.13f) * (float)(0.45 + 0.55 * mouthOpenAmount);
+
+            regions[f] = new FaceSmileRegion(
                 CenterX: mouthCenterX,
                 CenterY: mouthCenterY,
                 RadiusX: radiusX,
                 RadiusY: radiusY,
-                MaxLiftPx: maxLiftPx,
-                Wave: (float)wave
+                CornerLiftPx: cornerLiftPx,
+                MouthHalfWidth: mouthOpeningHalfWidthPx,
+                MouthHalfHeight: mouthOpeningHalfHeightPx,
+                SmileWave: (float)smileWave,
+                MouthOpen: (float)mouthOpenAmount,
+                TeethReveal: (float)teethAmount
             );
         }
 
@@ -196,36 +230,76 @@ public sealed class SmileAnimationService(
                 {
                     float sampleX = x;
                     float sampleY = y;
-                    float totalLiftFactor = 0f;
+                    float cheekHighlight = 0f;
+                    float teethMask = 0f;
 
-                    for (int f = 0; f < warps.Length; f++)
+                    for (int f = 0; f < regions.Length; f++)
                     {
-                        SmileWarpRegion rw = warps[f];
-                        float dx = (x - rw.CenterX) / rw.RadiusX;
-                        float dy = (y - rw.CenterY) / rw.RadiusY;
-                        float distSq = (dx * dx) + (dy * dy);
+                        FaceSmileRegion r = regions[f];
+
+                        float nx = (x - r.CenterX) / r.RadiusX;
+                        float ny = (y - r.CenterY) / r.RadiusY;
+                        float distSq = (nx * nx) + (ny * ny);
 
                         if (distSq < 1f)
                         {
                             float falloff = 1f - distSq;
                             falloff *= falloff;
 
-                            float cornerBoost = 0.65f + (0.35f * Math.Min(1f, Math.Abs(dx) * 1.4f));
-                            float lift = rw.MaxLiftPx * falloff * cornerBoost;
+                            // Lift mouth corners and cheeks upward in a smile curve
+                            float cornerCurve = 0.55f + (0.45f * Math.Min(1f, Math.Abs(nx) * 1.45f));
+                            float lift = r.CornerLiftPx * falloff * cornerCurve;
 
-                            sampleY += lift;
-                            sampleX -= dx * (rw.MaxLiftPx * 0.14f) * falloff;
-                            totalLiftFactor = Math.Max(totalLiftFactor, falloff * rw.Wave);
+                            // Slightly part lower lip downward when mouth opens
+                            float lowerLipDrop = 0f;
+                            if (r.MouthOpen > 0.001f && (y - r.CenterY) > 0f)
+                            {
+                                float lowerFalloff = Math.Max(0f, 1f - Math.Abs(nx * 1.15f));
+                                lowerLipDrop = r.MouthHalfHeight * 0.85f * falloff * lowerFalloff;
+                            }
+
+                            sampleY += lift - lowerLipDrop;
+                            sampleX -= nx * (r.CornerLiftPx * 0.16f) * falloff;
+
+                            cheekHighlight = Math.Max(cheekHighlight, falloff * r.SmileWave);
+                        }
+
+                        // Teeth opening mask centered on the mouth line
+                        if (r.TeethReveal > 0.001f && r.MouthHalfWidth > 1f && r.MouthHalfHeight > 1f)
+                        {
+                            float tx = (x - r.CenterX) / r.MouthHalfWidth;
+                            float ty = (y - (r.CenterY - r.MouthHalfHeight * 0.15f)) / r.MouthHalfHeight;
+                            float mouthDistSq = (tx * tx) + (ty * ty);
+
+                            if (mouthDistSq < 1f)
+                            {
+                                float innerMask = (1f - mouthDistSq) * r.TeethReveal;
+                                // Subtle vertical tooth separation lines across the width
+                                float toothGroove = 0.90f + (0.10f * (float)Math.Cos(tx * Math.PI * 6.0));
+                                teethMask = Math.Max(teethMask, innerMask * toothGroove * 0.72f);
+                            }
                         }
                     }
 
                     Rgba32 sampled = SampleBilinear(srcAccessor, w, h, sampleX, sampleY);
 
-                    if (totalLiftFactor > 0.001f)
+                    if (cheekHighlight > 0.001f)
                     {
-                        sampled.R = ClampToByte(sampled.R * (1f + (0.06f * totalLiftFactor)));
-                        sampled.G = ClampToByte(sampled.G * (1f + (0.045f * totalLiftFactor)));
-                        sampled.B = ClampToByte(sampled.B * (1f + (0.02f * totalLiftFactor)));
+                        sampled.R = ClampToByte(sampled.R * (1f + (0.05f * cheekHighlight)));
+                        sampled.G = ClampToByte(sampled.G * (1f + (0.04f * cheekHighlight)));
+                        sampled.B = ClampToByte(sampled.B * (1f + (0.02f * cheekHighlight)));
+                    }
+
+                    if (teethMask > 0.001f)
+                    {
+                        // Natural warm ivory tooth tone blended inside the mouth opening
+                        const float toothR = 246f;
+                        const float toothG = 242f;
+                        const float toothB = 232f;
+
+                        sampled.R = ClampToByte(Lerp(sampled.R, toothR, teethMask));
+                        sampled.G = ClampToByte(Lerp(sampled.G, toothG, teethMask));
+                        sampled.B = ClampToByte(Lerp(sampled.B, toothB, teethMask));
                     }
 
                     dstRow[x] = sampled;
@@ -301,12 +375,16 @@ public sealed class SmileAnimationService(
         return PhotoFilters.ApplyFrame(previous, frameTemplate, frameFitMode);
     }
 
-    private readonly record struct SmileWarpRegion(
+    private readonly record struct FaceSmileRegion(
         float CenterX,
         float CenterY,
         float RadiusX,
         float RadiusY,
-        float MaxLiftPx,
-        float Wave
+        float CornerLiftPx,
+        float MouthHalfWidth,
+        float MouthHalfHeight,
+        float SmileWave,
+        float MouthOpen,
+        float TeethReveal
     );
 }

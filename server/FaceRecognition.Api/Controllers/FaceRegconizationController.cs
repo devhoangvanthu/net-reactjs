@@ -269,6 +269,8 @@ public sealed class FaceRegconizationController(IFaceRegconization faceRegconiza
         [FromForm] float smileStrength = 0.85f,
         [FromForm] int frameCount = 12,
         [FromForm] int frameDelayMs = 80,
+        [FromForm] bool openMouth = true,
+        [FromForm] bool showTeeth = true,
         CancellationToken cancellationToken = default)
     {
         if (photo is null || photo.Length == 0)
@@ -289,7 +291,9 @@ public sealed class FaceRegconizationController(IFaceRegconization faceRegconiza
                 FrameFitMode: frameFitMode,
                 FrameCount: frameCount,
                 FrameDelayMs: frameDelayMs,
-                SmileStrength: smileStrength
+                SmileStrength: smileStrength,
+                OpenMouth: openMouth,
+                ShowTeeth: showTeeth
             );
 
             SmileAnimationResult result = await smileAnimationService.AnimateSmileAsync(
