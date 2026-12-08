@@ -3,7 +3,8 @@ name: Notify Zalo on Commit
 on:
   push:
     branches:
-      - main # Đổi thành nhánh bạn muốn theo dõi
+      - main
+      - Develop
 
 jobs:
   notify:
